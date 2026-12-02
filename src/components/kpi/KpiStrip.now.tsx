@@ -1,9 +1,11 @@
+import { AlertTriangle, Clock, Inbox, UserX } from "lucide-react";
 import { useNowTiles } from "../../api/dashboard/now";
 import { useUrlState } from "../../state/useUrlState";
 import { describeDelta } from "../../domain/kpi";
 import { formatAge } from "../../domain/age";
 import { PanelBoundary } from "../shared/PanelBoundary";
 import { KpiTile } from "./KpiTile";
+import { KpiRow } from "./KpiRow";
 
 // FR-027-030: the four Now-tab operational tiles — never P1-active or awaiting-approval, which
 // live exclusively in the alert strip. Renders before any chart (P-2, satisfied by mounting
@@ -21,18 +23,26 @@ export function KpiStripNow() {
       data={data}
       isEmpty={() => false}
       emptyNoDataMessage="Incidents arrive from email, PagerDuty, Slack, and the API."
-      skeleton={<div>Loading tiles…</div>}
+      skeleton={
+        <div className="h-[86px] animate-pulse rounded-lg border border-border bg-muted/50">
+          <span className="sr-only">Loading tiles…</span>
+        </div>
+      }
     >
       {(tiles) => (
-        <div>
+        <KpiRow>
           <KpiTile
+            icon={Inbox}
             label="Open incidents"
             value={tiles.openIncidents.value}
             delta={describeDelta("openIncidents", tiles.openIncidents.deltaVsPrevious)}
-            onClick={() => setFilter({ kind: "kpiTile", key: "openIncidents", label: "Open incidents" })}
+            onClick={() =>
+              setFilter({ kind: "kpiTile", key: "openIncidents", label: "Open incidents" })
+            }
             isActive={activeFilter?.key === "openIncidents"}
           />
           <KpiTile
+            icon={AlertTriangle}
             label="Escalated"
             value={tiles.escalated.value}
             severity={tiles.escalated.value > 0 ? "urgent" : "none"}
@@ -41,6 +51,7 @@ export function KpiStripNow() {
             isActive={activeFilter?.key === "escalated"}
           />
           <KpiTile
+            icon={UserX}
             label="Unassigned"
             value={tiles.unassigned.value}
             severity={tiles.unassigned.value > 0 ? "cautionary" : "none"}
@@ -49,13 +60,16 @@ export function KpiStripNow() {
             isActive={activeFilter?.key === "unassigned"}
           />
           <KpiTile
+            icon={Clock}
             label="Oldest open"
-            value={tiles.oldestOpen.ageMinutes != null ? formatAge(tiles.oldestOpen.ageMinutes) : "—"}
+            value={
+              tiles.oldestOpen.ageMinutes != null ? formatAge(tiles.oldestOpen.ageMinutes) : "—"
+            }
             sub={tiles.oldestOpen.priority ?? undefined}
             onClick={() => setFilter({ kind: "kpiTile", key: "oldestOpen", label: "Oldest open" })}
             isActive={activeFilter?.key === "oldestOpen"}
           />
-        </div>
+        </KpiRow>
       )}
     </PanelBoundary>
   );

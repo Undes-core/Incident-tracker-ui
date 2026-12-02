@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { X } from "lucide-react";
 import { useIncidentDetail } from "../../api/incidents/detail";
 import { useUrlState } from "../../state/useUrlState";
 import { useFocusTrap } from "../../state/useFocusTrap";
@@ -38,9 +39,27 @@ export function IncidentDetailDrawer() {
 
   return (
     <>
-      <div data-testid="scrim" onClick={() => setIncident(null)} />
-      <div role="dialog" aria-modal="true" aria-label="Incident detail" ref={containerRef} tabIndex={-1}>
-        <button type="button" onClick={() => setIncident(null)} aria-label="Close incident detail">
+      <div
+        data-testid="scrim"
+        onClick={() => setIncident(null)}
+        className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[1px] transition-opacity"
+      />
+      {/* IT-1: a slide-over pinned to the right, over a dashboard that stays live behind it. */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Incident detail"
+        ref={containerRef}
+        tabIndex={-1}
+        className="fixed inset-y-0 right-0 z-50 flex w-[min(760px,92vw)] flex-col gap-4 overflow-y-auto border-l border-border bg-card p-5 shadow-[-16px_0_32px_-8px_rgba(20,24,35,.16)]"
+      >
+        <button
+          type="button"
+          onClick={() => setIncident(null)}
+          aria-label="Close incident detail"
+          className="inline-flex w-fit shrink-0 items-center gap-1.5 self-end rounded-md border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground shadow-2xs transition-all hover:bg-muted hover:text-foreground active:scale-[0.98]"
+        >
+          <X aria-hidden="true" className="size-3.5" />
           Close
         </button>
         <PanelBoundary
@@ -51,14 +70,19 @@ export function IncidentDetailDrawer() {
           data={data}
           isEmpty={() => false}
           emptyNoDataMessage=""
-          skeleton={<p>Loading incident…</p>}
+          skeleton={
+            <p className="py-8 text-center text-[13px] text-muted-foreground">Loading incident…</p>
+          }
         >
           {(detail) => (
-            <>
+            <div className="grid gap-4">
               <IncidentHeaderActions incident={detail.incident} />
               <ClassificationPanel detail={detail} />
               <AgentRunTrace incidentId={detail.incident.id} runs={detail.agentRuns} />
-              <SimilarityMatchList incidentId={detail.incident.id} matches={detail.similarityMatches} />
+              <SimilarityMatchList
+                incidentId={detail.incident.id}
+                matches={detail.similarityMatches}
+              />
               <ActionsAndExecutions
                 actions={detail.actions}
                 incident={detail.incident}
@@ -71,7 +95,7 @@ export function IncidentDetailDrawer() {
               />
               <FeedbackImpactWidget />
               <FeedbackForm incidentId={detail.incident.id} existingFeedback={detail.feedback} />
-            </>
+            </div>
           )}
         </PanelBoundary>
       </div>

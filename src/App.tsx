@@ -17,6 +17,8 @@ import { AutomationFunnelPanel } from "./components/charts/AutomationFunnelPanel
 import { ExecutionOutcomeDonutPanel } from "./components/charts/ExecutionOutcomeDonutPanel";
 import { VolumeChartPanel } from "./components/charts/VolumeChartPanel";
 import { PriorityBreakdownPanel } from "./components/charts/PriorityBreakdownPanel";
+import { AgentTabPanel } from "./components/agent/AgentTabPanel";
+import { ActionTypePerformancePanel } from "./components/charts/ActionTypePerformancePanel";
 import { CategoryBreakdownPanel } from "./components/charts/CategoryBreakdownPanel";
 import { ServiceBreakdownPanel } from "./components/charts/ServiceBreakdownPanel";
 import { KpiStripKnowledge } from "./components/kpi/KpiStrip.knowledge";
@@ -29,33 +31,56 @@ function Dashboard() {
   const { data: alertStrip } = useAlertStrip();
 
   return (
-    <>
-      <DashboardHeader />
-      <AlertStrip />
-      <TabBar pendingApprovalCount={alertStrip?.awaitingApproval ?? 0} />
-      <TabPanel tab="now" activeTab={tab}>
-        <KpiStripNow />
-        <ApprovalQueue />
-        <IncidentTable />
-      </TabPanel>
-      <TabPanel tab="performance" activeTab={tab}>
-        <KpiStripPerformance />
-        <AutomationFunnelPanel />
-        <ExecutionOutcomeDonutPanel />
-        <VolumeChartPanel />
-        <PriorityBreakdownPanel />
-        <CategoryBreakdownPanel />
-        <ServiceBreakdownPanel />
-      </TabPanel>
-      <TabPanel tab="knowledge" activeTab={tab}>
-        <KpiStripKnowledge />
-        <CoverageGapsChartPanel />
-        <DocumentsDrivingResolutionsPanel />
-        <DocumentationCandidates />
-      </TabPanel>
+    <div className="min-h-screen bg-background">
+      {/*
+        Header + alert strip + tab bar form one sticky top block. The strip is deliberately inside
+        it and outside every TabPanel (AS-1/X-2): it must stay visible and keep its own 30s poll no
+        matter which tab is active.
+      */}
+      <div className="sticky top-0 z-40 bg-card shadow-md">
+        <DashboardHeader />
+        <AlertStrip />
+        <TabBar pendingApprovalCount={alertStrip?.awaitingApproval ?? 0} />
+      </div>
+      <main className="mx-auto w-full max-w-[1360px] px-6 pb-20">
+        <TabPanel tab="now" activeTab={tab}>
+          <KpiStripNow />
+          <ApprovalQueue />
+          <IncidentTable />
+        </TabPanel>
+        <TabPanel tab="performance" activeTab={tab}>
+          <KpiStripPerformance />
+          {/* The funnel and the outcome donut answer one question between them — where work is
+              lost, and whether what survives actually worked — so they sit side by side at the
+              top rather than as two full-width cards to scroll between. Both are dense enough to
+              hold a half-width column and short enough to end at roughly the same place. */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <AutomationFunnelPanel />
+            <ExecutionOutcomeDonutPanel />
+          </div>
+          <VolumeChartPanel />
+          {/* The three breakdowns are the same shape at the same altitude, so they read as one
+              row of small multiples rather than three full-width charts to scroll past. */}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <PriorityBreakdownPanel />
+            <CategoryBreakdownPanel />
+            <ServiceBreakdownPanel />
+          </div>
+          <ActionTypePerformancePanel />
+        </TabPanel>
+        <TabPanel tab="agent" activeTab={tab}>
+          <AgentTabPanel />
+        </TabPanel>
+        <TabPanel tab="knowledge" activeTab={tab}>
+          <KpiStripKnowledge />
+          <CoverageGapsChartPanel />
+          <DocumentsDrivingResolutionsPanel />
+          <DocumentationCandidates />
+        </TabPanel>
+      </main>
       <IncidentDetailDrawer />
       <CrossTabToast />
-    </>
+    </div>
   );
 }
 
